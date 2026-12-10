@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-496f847ee350b268dad36aec68740ad7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-44f7b187718e43abfea0560aa82c1a71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -228,6 +228,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="definition-list-since-1.5.0" class="level3">
 <h3 class="anchored" data-anchor-id="definition-list-since-1.5.0">Definition list (since 1.5.0)</h3>
 <p>Set <code>def-list: true</code> in a page’s or project’s metadata, and the page ends with a “Definitions on this page” list: one entry per <code>#def-</code> div, in page order, linked to the div. Included subfiles count, because the filter reads the rendered document. <code>def-list-title</code> changes the heading. The filter is off by default.</p>
+</section>
+<section id="hover-previews-of-links-to-other-pages-since-1.9.0" class="level3">
+<h3 class="anchored" data-anchor-id="hover-previews-of-links-to-other-pages-since-1.9.0">Hover previews of links to other pages (since 1.9.0)</h3>
+<p>Quarto shows a pop-up preview when a reader hovers over, or tabs to, a cross-reference that its own crossref stage wrote (<code>@def-function</code>), even one to another page of the website. A link written by hand, such as <code>[function](functions.qmd#def-function)</code>, or by another filter, has no such preview, because Quarto previews only links with the class <code>quarto-xref</code>. Set <code>xref-previews: true</code> in a page’s or project’s metadata, and every link in the page body whose fragment names a numbered element (<code>#def-</code>, <code>#thm-</code>, <code>#sec-</code> and the other built-in kinds) gets that class in the browser, so Quarto’s own hover code previews it. That code fetches the target page, shows the element, and closes the preview on Escape or when focus leaves it. The extension also typesets the math in a preview fetched from another page, which Quarto leaves as TeX. On a page with no math of its own, it loads MathJax on first need, without that page’s macros.</p>
+<p>A link to the page’s own origin is always previewed. A link to another origin is previewed only when it starts with one of <code>sites</code> (default <code>https://morrison-lab.github.io/</code>), since the browser refuses a cross-origin fetch the server does not allow. <code>kinds</code> adds id prefixes, such as a custom float type:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">xref-previews</span><span class="kw">:</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sites</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">"https://morrison-lab.github.io/"</span><span class="kw">]</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">kinds</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">dat</span><span class="kw">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>HTML only; reveal.js decks, PDF and Word are unchanged. <code>tests/xref-previews/</code> is a three-page site with a browser check.</p>
 <p>See the source code of <a href="./example.html">example.qmd</a> for details.</p>
 </section>
 </section>
