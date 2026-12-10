@@ -1,0 +1,14 @@
+# A three-page site for xref-previews (see check.js); it uses the extension in
+# the repository's _extensions/ through the _extensions symlink here, since
+# Quarto looks for extensions only in the project's own directory.
+project:
+  type: website
+website:
+  title: xref-previews test
+  site-url: https://morrison-lab.github.io/xref-previews-test/
+format:
+  html:
+    filters:
+      - callouty-theorem
+    html-math-method: mathjax
+xref-previews: true

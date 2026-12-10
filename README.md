@@ -88,6 +88,28 @@ Included subfiles count, because the filter reads the rendered document.
 `def-list-title` changes the heading.
 The filter is off by default.
 
+### Hover previews of links to other pages (since 1.9.0)
+
+Quarto shows a pop-up preview when a reader hovers over, or tabs to, a cross-reference that its own crossref stage wrote (`@def-function`), even one to another page of the website.
+A link written by hand, such as `[function](functions.qmd#def-function)`, or by another filter, has no such preview, because Quarto previews only links with the class `quarto-xref`.
+Set `xref-previews: true` in a page's or project's metadata, and every link in the page body whose fragment names a numbered element (`#def-`, `#thm-`, `#sec-` and the other built-in kinds) gets that class in the browser, so Quarto's own hover code previews it.
+That code fetches the target page, shows the element, and closes the preview on Escape or when focus leaves it.
+The extension also typesets the math in a preview fetched from another page, which Quarto leaves as TeX.
+On a page with no math of its own, it loads MathJax on first need, without that page's macros.
+
+A link to the page's own origin is always previewed.
+A link to another origin is previewed only when it starts with one of `sites` (default `https://morrison-lab.github.io/`), since the browser refuses a cross-origin fetch the server does not allow.
+`kinds` adds id prefixes, such as a custom float type:
+
+```yaml
+xref-previews:
+  sites: ["https://morrison-lab.github.io/"]
+  kinds: [dat]
+```
+
+HTML only; reveal.js decks, PDF and Word are unchanged.
+`tests/xref-previews/` is a three-page site with a browser check.
+
 See the source code of [example.qmd](example.qmd) for details.
 
 ## License
