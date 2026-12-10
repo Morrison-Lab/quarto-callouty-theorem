@@ -5,7 +5,9 @@
 #   metadata-files:
 #     - _extensions/Morrison-Lab/callouty-theorem/lab-callouts.yml
 # and lists the filter under `format: html: filters:`.
-# A key the project sets itself wins over this file.
+# Quarto lets a file in `metadata-files` override `_quarto.yml` itself, so a
+# site that needs a different value sets it in a directory `_metadata.yml` or
+# in a document's front matter, both of which override this file.
 # Colors as in Morrison-Lab/lds's _quarto-website.yml, which mlg, grt and the
 # notes sites copied with coatless-quarto/custom-callout.
 callouty-theorem:
