@@ -152,7 +152,7 @@ local function take_callout_colors(cfg)
         -- outranks Quarto's selectors wherever the stylesheets fall in <head>.
         table.insert(css, string.format(
           '.reveal div.callout.callout.callout-%s { border-left-color: %s; }\n'
-          .. '.reveal div.callout.callout.callout-%s.callout-style-default .callout-title'
+          .. '.reveal div.callout.callout.callout-%s.callout-style-default > .callout-body > .callout-title'
           .. ' { background-color: rgba(%s, 0.13); }\n',
           ctype, color, ctype, rgb))
       end
