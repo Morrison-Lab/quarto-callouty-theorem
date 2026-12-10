@@ -1,0 +1,7 @@
+---
+title: Home
+---
+
+See [function](a.qmd#def-function), [sets](a.qmd#sec-sets),
+a cross-site [feature vector](https://morrison-lab.github.io/lds/chapters/anatomy.html#def-feature-vector),
+and [elsewhere](https://example.org/x.html#def-y), and a heading link [h](a.qmd#top).

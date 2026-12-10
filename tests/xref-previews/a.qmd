@@ -1,0 +1,12 @@
+---
+title: A
+---
+
+::: {#def-function}
+## Function
+A **function** $f : A \to B$ assigns to each $x \in A$ exactly one $f(x) \in B$.
+:::
+
+## Sets {#sec-sets}
+
+A set is a collection, such as $\{1, 2\}$.

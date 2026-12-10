@@ -1,8 +1,12 @@
 title: callouty-theorem
 author: sun123zxy
-version: 1.8.0
+version: 1.9.0
 quarto-required: ">=1.6.0"
 contributes:
   filters:
     - def-list.lua
     - callouty-theorem.lua
+    # After Quarto's crossref stage and every user filter, so it sees each
+    # link in its final form, including those other filters wrote.
+    - path: xref-previews.lua
+      at: post-render
