@@ -83,7 +83,7 @@ Only the label gets the link; a cross-reference inside the name, as in "Solution
 
 ### Callout colors (since 1.9.0)
 
-A `color` under a type's `callout:` colors that callout type in HTML: its left border, and a light tint of it behind the title bar.
+A `color` under a type's `callout:` colors that callout type in HTML and RevealJS slides: its left border, and a light tint of it behind the title bar.
 Give it as a six-digit hex color; anything else stops the render with an error naming the type.
 Quote the value, as below.
 Unquoted, YAML reads `#1B5E20` as a comment, so the key arrives empty and no error is raised.

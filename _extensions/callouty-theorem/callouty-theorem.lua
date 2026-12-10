@@ -114,7 +114,7 @@ end
 
 -- A `color` under a type's `callout:` colors that callout type: its left border,
 -- and a tint of it behind the title bar. It is taken out of the callout table,
--- since quarto.Callout has no such field. HTML only.
+-- since quarto.Callout has no such field. HTML and RevealJS only.
 local function take_callout_colors(cfg)
   local css = {}
   local seen = {}
@@ -144,6 +144,15 @@ local function take_callout_colors(cfg)
         table.insert(css, string.format(
           'div.callout-%s.callout { border-left-color: %s; }\n'
           .. 'div.callout-%s.callout-style-default > .callout-header'
+          .. ' { background-color: rgba(%s, 0.13); }\n',
+          ctype, color, ctype, rgb))
+        -- RevealJS puts the title in a .callout-title, and its own rules
+        -- (.reveal div.callout.callout-<type> ...) are more specific than the
+        -- two above, so slides get rules of their own. The doubled .callout
+        -- outranks Quarto's selectors wherever the stylesheets fall in <head>.
+        table.insert(css, string.format(
+          '.reveal div.callout.callout.callout-%s { border-left-color: %s; }\n'
+          .. '.reveal div.callout.callout.callout-%s.callout-style-default .callout-title'
           .. ' { background-color: rgba(%s, 0.13); }\n',
           ctype, color, ctype, rgb))
       end
