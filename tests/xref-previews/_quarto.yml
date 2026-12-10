@@ -1,4 +1,4 @@
-# A two-page site for xref-previews (see check.js); it uses the extension in
+# A three-page site for xref-previews (see check.js); it uses the extension in
 # the repository's _extensions/ through the _extensions symlink here, since
 # Quarto looks for extensions only in the project's own directory.
 project:

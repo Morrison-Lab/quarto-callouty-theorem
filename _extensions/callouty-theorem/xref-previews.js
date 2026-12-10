@@ -1,32 +1,70 @@
-// Typesets the math in a hover preview (xref-previews.lua).
+// Hover previews for links to numbered elements on other pages (xref-previews.lua).
 //
-// Quarto's hover code shows an element fetched from another page as that
-// page's HTML, where math is still TeX between \( \) or \[ \] delimiters,
-// because MathJax typesets a page in the browser. It calls Quarto.typesetMath
-// on the element while it is detached, and MathJax does not typeset a node
-// outside the document, so the preview showed raw TeX.
-// This typesets the preview once tippy has put it in the page.
-// It sets a tippy default, which Quarto's own options do not override, before
-// Quarto creates its popups: both run on DOMContentLoaded, and this script is
-// in the head, so its listener runs first.
-// Quarto loads MathJax only on a page that has math, so on a page with none
-// this loads it the first time a preview needs it, from the URL Quarto 1.11 uses.
+// 1. Marks the links. Quarto's hover code previews only links with the class
+//    `quarto-xref` (quarto-cli's quarto-html-after-body.ejs). This gives that
+//    class to each link in the page body whose fragment names a numbered
+//    element (`#def-`, `#thm-`, ...) on this origin or on a listed site.
+//    It runs on DOMContentLoaded from the head, so before Quarto's own
+//    DOMContentLoaded handler, registered later in the body, looks for the class.
+// 2. Typesets the math in a fetched preview. Quarto shows an element fetched
+//    from another page as that page's HTML, where math is still TeX between
+//    \( \) or \[ \] delimiters, and it calls MathJax on the element while it is
+//    detached, which MathJax does not typeset. This sets a tippy `onMount`
+//    default (checked against Quarto 1.11.9, whose hover options set no
+//    `onMount`) that typesets the preview once tippy has put it in the page.
+//    Quarto loads MathJax only on a page that has math, so on a page with none
+//    this loads it on first need, from the URL Quarto 1.11.9 writes into a
+//    page that has math. That copy has none of the page's own macros.
 (function () {
   "use strict";
 
   var TEX = /\\\(|\\\[|\$\$/;
   var MATHJAX_URL = "https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js";
+  var BODY = "#quarto-document-content";
   var loading = null;
 
-  // A promise of a MathJax that can typeset, loading it if the page has none.
+  function readConfig() {
+    var el = document.getElementById("xref-previews-config");
+    if (!el) return null;
+    try {
+      return JSON.parse(el.textContent);
+    } catch (e) {
+      console.warn("xref-previews: unreadable config", e);
+      return null;
+    }
+  }
+
+  function previewable(link, config) {
+    var url;
+    try {
+      url = new URL(link.getAttribute("href"), location.href);
+    } catch (e) {
+      return false;
+    }
+    var kind = /^#([a-z]+)-./i.exec(url.hash);
+    if (!kind || config.kinds.indexOf(kind[1]) < 0) return false;
+    if (url.origin === location.origin) return true;
+    return config.sites.some(function (site) { return url.href.indexOf(site) === 0; });
+  }
+
+  function markLinks(config) {
+    var body = document.querySelector(BODY) || document.body;
+    body.querySelectorAll("a[href*='#']").forEach(function (link) {
+      if (!link.classList.contains("quarto-xref") && previewable(link, config)) {
+        link.classList.add("quarto-xref");
+      }
+    });
+  }
+
+  // Resolves once MathJax is ready to typeset; loads it if the page has none.
   function mathjax() {
     var mj = window.MathJax;
-    if (mj && typeof mj.typesetPromise === "function") {
-      return mj.startup && mj.startup.promise ? mj.startup.promise.then(function () { return mj; }) : Promise.resolve(mj);
+    if (mj && mj.startup && mj.startup.promise) {
+      return mj.startup.promise.then(function () { return window.MathJax; });
     }
     if (!loading) {
       loading = new Promise(function (resolve, reject) {
-        // A MathJax script already on the page (deferred, still loading) is waited for, not loaded twice.
+        // The page's own deferred MathJax script, still loading, is waited for rather than loaded twice.
         var script = document.querySelector('script[src*="mathjax"]');
         if (!script) {
           script = document.createElement("script");
@@ -54,7 +92,11 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    if (!window.tippy || typeof window.tippy.setDefaultProps !== "function") return;
-    window.tippy.setDefaultProps({ onMount: typeset });
+    var config = readConfig();
+    if (!config) return;
+    markLinks(config);
+    if (window.tippy && typeof window.tippy.setDefaultProps === "function") {
+      window.tippy.setDefaultProps({ onMount: typeset });
+    }
   });
 })();
