@@ -3,6 +3,7 @@
 // CHROMIUM_PATH names a browser; without it Playwright's own browser is used.
 // - A title that cites an element nested in its own body ("Proof (see @lem-inner)") keeps
 //   that citation as a link and gets no "§" anchor, since the target is not the element itself.
+// - `color` on a callout type colors its left border and tints its title bar.
 // - No callout has a bar titled only "Note" or "Tip": the body prints its own heading.
 const { chromium } = require('playwright');
 const assert = require('assert');
@@ -24,6 +25,12 @@ const { pathToFileURL } = require('url');
   })));
   assert(rows.length >= 4, 'expected the case callouts, found ' + rows.length);
   rows.forEach((r) => assert(!/^(Note|Tip|Important|Warning|Caution)?$/.test(r.text), 'a bar titled only by its type: "' + r.text + '"'));
+  const exr = await page.$eval('div.callout-exr', (el) => ({
+    border: getComputedStyle(el).borderLeftColor,
+    header: getComputedStyle(el.querySelector('.callout-header')).backgroundColor,
+  }));
+  assert.strictEqual(exr.border, 'rgb(255, 165, 0)', 'color sets the left border: ' + exr.border);
+  assert.strictEqual(exr.header, 'rgba(255, 165, 0, 0.13)', 'color tints the title bar: ' + exr.header);
   const proof = rows.filter((r) => /^(Note|Tip)?Proof/.test(r.text));
   assert(proof.length >= 1, 'proof title not found');
   proof.forEach((r) => {

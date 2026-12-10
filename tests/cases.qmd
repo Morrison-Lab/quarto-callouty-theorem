@@ -21,6 +21,10 @@ callouty-theorem:
   def:
     callout:
       type: note
+  exr: # a color: the left border and a tint behind the title bar
+    callout:
+      type: exr
+      color: "#FFA500"
   proof:
     callout:
       type: note
@@ -52,6 +56,12 @@ crossref:
 
 Used by `check-cases.js` (HTML) and `check-pdf.js` (PDF), after `quarto render tests/cases.qmd`: no case may show a bar titled "Note" or "Tip" above a body that prints its own heading.
 It is excluded from the project render (`render:` in `_quarto-website.yml`), so render it by hand.
+
+:::{#exr-colored}
+## Colored exercise
+
+Show that the sum of two even numbers is even.
+:::
 
 :::{#thm-explicit}
 ## Explicit appearance

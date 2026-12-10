@@ -105,6 +105,48 @@ end
 
 local callouty_meta = nil
 
+-- "#1B5E20" -> "27, 94, 32"; nil for anything but a six-digit hex color.
+local function hex_to_rgb(color)
+  local r, g, b = color:match('^#(%x%x)(%x%x)(%x%x)$')
+  if not r then return nil end
+  return string.format('%d, %d, %d', tonumber(r, 16), tonumber(g, 16), tonumber(b, 16))
+end
+
+-- A `color` under a type's `callout:` colors that callout type: its left border,
+-- and a tint of it behind the title bar. It is taken out of the callout table,
+-- since quarto.Callout has no such field. HTML only.
+local function take_callout_colors(cfg)
+  local css = {}
+  local seen = {}
+  for _, typ_cfg in pairs(cfg) do
+    local callout = type(typ_cfg) == 'table' and typ_cfg['callout'] or nil
+    if type(callout) == 'table' and callout.color ~= nil then
+      local color = pandoc.utils.stringify(callout.color)
+      callout.color = nil
+      local ctype = callout.type and pandoc.utils.stringify(callout.type) or 'note'
+      local rgb = hex_to_rgb(color)
+      if not rgb then
+        error('callouty-theorem: color "' .. color .. '" for callout type "' .. ctype
+          .. '" is not a six-digit hex color such as "#1B5E20"')
+      end
+      if seen[ctype] and seen[ctype] ~= color then
+        error('callouty-theorem: callout type "' .. ctype .. '" is given two colors, '
+          .. seen[ctype] .. ' and ' .. color)
+      end
+      if not seen[ctype] then
+        seen[ctype] = color
+        table.insert(css, string.format(
+          'div.callout-%s.callout { border-left-color: %s; }\n'
+          .. 'div.callout-%s.callout-style-default > .callout-header'
+          .. ' { background-color: rgba(%s, 0.13); }\n',
+          ctype, color, ctype, rgb))
+      end
+    end
+  end
+  table.sort(css)
+  return table.concat(css)
+end
+
 -- reads the metadata
 local function read_meta(meta)
   callouty_meta = stringify_meta(meta['callouty-theorem'])
@@ -114,6 +156,12 @@ local function read_meta(meta)
     stylesheets = {'callouty-theorem.css'},
     scripts = {'callouty-theorem.js'}
   })
+  if type(callouty_meta) == 'table' then
+    local css = take_callout_colors(callouty_meta)
+    if css ~= '' and quarto.doc.is_format('html') then
+      quarto.doc.include_text('in-header', '<style>\n' .. css .. '</style>')
+    end
+  end
 end
 
 ---- main logic

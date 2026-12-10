@@ -81,6 +81,39 @@ Only the label gets the link; a cross-reference inside the name, as in "Solution
   A div with no heading keeps the last-paragraph caption.
 - You can override callout settings for individual theorem/proof divs by adding attributes directly on the div. Per-div attributes take precedence over the global `callouty-theorem` metadata config.
 
+### Callout colors (since 1.9.0)
+
+A `color` under a type's `callout:` colors that callout type in HTML: its left border, and a light tint of it behind the title bar.
+Give it as a six-digit hex color; anything else stops the render with an error naming the type.
+
+```yaml
+callouty-theorem:
+  def:
+    callout:
+      type: def
+      color: "#1B5E20"
+```
+
+So a site that only colors its theorem-type callouts no longer needs `coatless-quarto/custom-callout` for it.
+PDF output keeps Quarto's own callout colors.
+
+### The lab palette (since 1.9.0)
+
+[`lab-callouts.yml`](_extensions/callouty-theorem/lab-callouts.yml) holds the Morrison Lab's type map and colors (from `Morrison-Lab/lds`), so every lab site reads one copy instead of keeping its own.
+Load it in `_quarto.yml`, and list the filter for HTML:
+
+```yaml
+metadata-files:
+  - _extensions/Morrison-Lab/callouty-theorem/lab-callouts.yml
+
+format:
+  html:
+    filters:
+      - Morrison-Lab/callouty-theorem
+```
+
+A palette change is then made in that file here, and reaches each site with `quarto add Morrison-Lab/quarto-callouty-theorem`.
+
 ### Definition list (since 1.5.0)
 
 Set `def-list: true` in a page's or project's metadata, and the page ends with a "Definitions on this page" list: one entry per `#def-` div, in page order, linked to the div.
