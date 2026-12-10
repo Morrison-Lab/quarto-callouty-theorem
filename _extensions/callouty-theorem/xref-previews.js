@@ -44,7 +44,7 @@
     var kind = /^#([a-z]+)-./i.exec(url.hash);
     if (!kind || config.kinds.indexOf(kind[1]) < 0) return false;
     if (url.origin === location.origin) return true;
-    return config.sites.some(function (site) { return url.href.indexOf(site) === 0; });
+    return Array.isArray(config.sites) && config.sites.some(function (site) { return url.href.indexOf(site) === 0; });
   }
 
   function markLinks(config) {
@@ -98,5 +98,13 @@
     if (window.tippy && typeof window.tippy.setDefaultProps === "function") {
       window.tippy.setDefaultProps({ onMount: typeset });
     }
+    // Escape closes an open preview. Quarto's hover code does this itself only
+    // from some release after 1.10.0 (its hideOnEscAndFocusOut plugin); 1.9.2
+    // and 1.10.0 leave the preview open, so this covers the older releases.
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && window.tippy && typeof window.tippy.hideAll === "function") {
+        window.tippy.hideAll({ duration: 0 });
+      }
+    });
   });
 })();
