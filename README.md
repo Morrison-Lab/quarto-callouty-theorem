@@ -85,6 +85,9 @@ Only the label gets the link; a cross-reference inside the name, as in "Solution
 
 A `color` under a type's `callout:` colors that callout type in HTML: its left border, and a light tint of it behind the title bar.
 Give it as a six-digit hex color; anything else stops the render with an error naming the type.
+Quote the value, as below.
+Unquoted, YAML reads `#1B5E20` as a comment, so the key arrives empty and no error is raised.
+Color is set for a type, not for one div: a `color` attribute on a div is not read.
 
 ```yaml
 callouty-theorem:
@@ -113,6 +116,8 @@ format:
 ```
 
 A palette change is then made in that file here, and reaches each site with `quarto add Morrison-Lab/quarto-callouty-theorem`.
+Quarto lets a file in `metadata-files` override `_quarto.yml` itself.
+So a site that needs a different value for one type sets it in a directory `_metadata.yml` or in a document's front matter, not in `_quarto.yml`.
 
 ### Definition list (since 1.5.0)
 

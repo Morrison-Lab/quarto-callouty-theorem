@@ -121,7 +121,8 @@ local function take_callout_colors(cfg)
   for _, typ_cfg in pairs(cfg) do
     local callout = type(typ_cfg) == 'table' and typ_cfg['callout'] or nil
     if type(callout) == 'table' and callout.color ~= nil then
-      local color = pandoc.utils.stringify(callout.color)
+      -- Lower-cased, so "#1565C0" and "#1565c0" count as one color below.
+      local color = pandoc.utils.stringify(callout.color):lower()
       callout.color = nil
       local ctype = callout.type and pandoc.utils.stringify(callout.type) or 'note'
       local rgb = hex_to_rgb(color)
