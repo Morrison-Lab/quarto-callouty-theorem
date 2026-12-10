@@ -31,6 +31,13 @@ const { pathToFileURL } = require('url');
   }));
   assert.strictEqual(exr.border, 'rgb(255, 165, 0)', 'color sets the left border: ' + exr.border);
   assert.strictEqual(exr.header, 'rgba(255, 165, 0, 0.13)', 'color tints the title bar: ' + exr.header);
+  // A color with no type keeps the "note" default, so its rule still matches.
+  const cnj = await page.$eval('#cnj-colored', (el) => {
+    const box = el.closest('div.callout') || el.querySelector('div.callout');
+    return { note: !!box && box.classList.contains('callout-note'), border: box ? getComputedStyle(box).borderLeftColor : '' };
+  });
+  assert(cnj.note, 'a colored type with no callout type is a note callout');
+  assert.strictEqual(cnj.border, 'rgb(85, 139, 47)', 'color with no type sets the note border: ' + cnj.border);
   const proof = rows.filter((r) => /^(Note|Tip)?Proof/.test(r.text));
   assert(proof.length >= 1, 'proof title not found');
   proof.forEach((r) => {

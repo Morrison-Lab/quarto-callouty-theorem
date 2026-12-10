@@ -25,6 +25,9 @@ callouty-theorem:
     callout:
       type: exr
       color: "#FFA500"
+  cnj: # a color with no type: the callout keeps the "note" default
+    callout:
+      color: "#558B2F"
   proof:
     callout:
       type: note
@@ -61,6 +64,12 @@ It is excluded from the project render (`render:` in `_quarto-website.yml`), so 
 ## Colored exercise
 
 Show that the sum of two even numbers is even.
+:::
+
+:::{#cnj-colored}
+## Colored conjecture
+
+Every even number greater than 2 is the sum of two primes.
 :::
 
 :::{#thm-explicit}

@@ -124,7 +124,12 @@ local function take_callout_colors(cfg)
       -- Lower-cased, so "#1565C0" and "#1565c0" count as one color below.
       local color = pandoc.utils.stringify(callout.color):lower()
       callout.color = nil
-      local ctype = callout.type and pandoc.utils.stringify(callout.type) or 'note'
+      -- A type's `callout:` table replaces the filter's {type = "note"} default
+      -- wholesale. Quarto 1.11 still renders a typeless callout as a note, but
+      -- naming the type here keeps the color rule below and the callout in
+      -- step without relying on that.
+      if callout.type == nil then callout.type = 'note' end
+      local ctype = pandoc.utils.stringify(callout.type)
       local rgb = hex_to_rgb(color)
       if not rgb then
         error('callouty-theorem: color "' .. color .. '" for callout type "' .. ctype
