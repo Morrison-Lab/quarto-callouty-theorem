@@ -375,8 +375,8 @@ local function calloutify(el, is_proof)
     callout_tbl.attr = attr
     -- Quarto puts the body's title at the start of its first block when that block
     -- is a paragraph. Otherwise (an HTML comment, a list, a code chunk) it adds a
-    -- paragraph holding only the title and a no-break space, and once the stylesheet
-    -- hides the title, that paragraph shows as a blank first line. Give Quarto a
+    -- paragraph holding only the title (and, for a theorem type, a no-break space),
+    -- and once the stylesheet hides the title, that paragraph shows as a blank first line. Give Quarto a
     -- paragraph of our own to put the title in, which the stylesheet hides whole.
     local blocks = (el.div and el.div.content) or el.content
     if quarto.doc.is_format('html') and blocks and (#blocks == 0 or blocks[1].t ~= 'Para') then
