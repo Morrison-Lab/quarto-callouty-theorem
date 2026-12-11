@@ -90,6 +90,26 @@ One is not prime.
 A prime is a number with two divisors.
 :::
 
+:::{#def-comment-first}
+## Opens with a comment
+
+<!-- a comment before the first paragraph must not leave a blank first line -->
+A composite is a number with more than two divisors.
+:::
+
+:::{#def-list-first}
+## Opens with a list
+
+- A unit is a number with one divisor.
+:::
+
+:::{.proof}
+## Proof of the comment case
+
+<!-- a proof that opens with a comment -->
+Six has the divisors 1, 2, 3 and 6.
+:::
+
 :::{#thm-div-default appearance="default"}
 ## Per-div appearance
 
