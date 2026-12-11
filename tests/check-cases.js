@@ -38,7 +38,7 @@ const { pathToFileURL } = require('url');
   });
   assert(cnj.note, 'a colored type with no callout type is a note callout');
   assert.strictEqual(cnj.border, 'rgb(85, 139, 47)', 'color with no type sets the note border: ' + cnj.border);
-  const proof = rows.filter((r) => /^(Note|Tip)?Proof/.test(r.text));
+  const proof = rows.filter((r) => /^(Note|Tip)?Proof \(see /.test(r.text));
   assert(proof.length >= 1, 'proof title not found');
   proof.forEach((r) => {
     assert.strictEqual(r.anchors, 0, 'a nested target must not get an anchor: ' + r.text);
@@ -46,6 +46,21 @@ const { pathToFileURL } = require('url');
   });
   const own = rows.filter((r) => /(Theorem|Definition)[\s ]\d/.test(r.text));
   own.forEach((r) => assert.strictEqual(r.anchors, 1, 'own label needs one anchor: ' + r.text));
+  // A body that opens with an HTML comment or a list starts with its own text,
+  // not with a blank line left by the hidden title. Display is read from the
+  // stylesheet rather than from layout, so a folded (collapsed) callout counts too.
+  const openings = await page.$$eval('.callouty-titled .callout-body', (bodies) => bodies.map((b) => {
+    const block = [...b.querySelectorAll('p, ul, ol')].find((el) => getComputedStyle(el).display !== 'none');
+    if (!block) return { text: b.textContent, first: '' };
+    const copy = block.cloneNode(true);
+    copy.querySelectorAll('.theorem-title, .proof-title').forEach((t) => t.remove());
+    return { text: b.textContent, first: copy.textContent.trim() };
+  }));
+  for (const start of ['A composite is a number', 'A unit is a number', 'Six has the divisors', 'A prime is a number']) {
+    const hit = openings.filter((o) => o.text.includes(start));
+    assert.strictEqual(hit.length, 1, 'case not found: ' + start);
+    assert(hit[0].first.startsWith(start), 'opens with a blank line instead of "' + start + '": "' + hit[0].first + '"');
+  }
   // `title-from-caption`: the float's label and caption are the title, and its own caption is hidden.
   const dat = rows.filter((r) => /Dataset[\s ]\d: A sample dataset/.test(r.text));
   assert.strictEqual(dat.length, 1, 'the dataset title bar needs its label and caption');
