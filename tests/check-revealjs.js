@@ -21,7 +21,11 @@ const path = require("path");
     const blankFirstLines = [...document.querySelectorAll(".callout-body p")]
       .filter((p) => p.querySelector(":scope > .callouty-title-only"))
       .filter((p) => getComputedStyle(p).display !== "none").length;
-    return { callouts: callouts.length, visibleTitles, blankFirstLines };
+    const floats = [...document.querySelectorAll(".callouty-float-titled .callout, .callout.callouty-float-titled")];
+    const visibleCaptions = floats
+      .flatMap((c) => [...c.querySelectorAll(".callout-body figcaption")])
+      .filter((el) => getComputedStyle(el).display !== "none").length;
+    return { callouts: callouts.length, visibleTitles, blankFirstLines, floats: floats.length, visibleCaptions };
   });
   await browser.close();
   console.log(JSON.stringify(result));
@@ -29,7 +33,11 @@ const path = require("path");
     console.error("FAIL: no titled callouts found; the check would pass vacuously");
     process.exit(1);
   }
-  if (result.visibleTitles > 0 || result.blankFirstLines > 0) {
+  if (result.floats === 0) {
+    console.error("FAIL: no caption-titled floats found; the caption check would pass vacuously");
+    process.exit(1);
+  }
+  if (result.visibleTitles > 0 || result.blankFirstLines > 0 || result.visibleCaptions > 0) {
     console.error("FAIL: a body still repeats the title bar");
     process.exit(1);
   }

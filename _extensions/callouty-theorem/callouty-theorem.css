@@ -8,7 +8,7 @@
 
 /* A float whose header carries its label and caption ("Dataset 1: ...")
    (`title-from-caption`) does not repeat the caption below. */
-.callout.callouty-float-titled .callout-body figcaption {
+:is(.callout.callouty-float-titled, .callouty-float-titled > .callout) .callout-body figcaption {
   display: none;
 }
 
