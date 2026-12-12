@@ -1,0 +1,36 @@
+---
+title: "RevealJS title bar"
+format: revealjs
+filters:
+  - callouty-theorem
+
+callouty-theorem:
+  def:
+    callout:
+      type: note
+  exm:
+    callout:
+      type: note
+---
+
+## A definition
+
+::: {#def-thing}
+
+#### Thing
+
+A **thing** is an object.
+
+:::
+
+## A body that opens with a comment
+
+::: {#exm-thing}
+
+#### A thing
+
+<!-- no-figure: test case -->
+
+The number 1 is a thing.
+
+:::
