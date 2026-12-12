@@ -1,0 +1,58 @@
+---
+title: "RevealJS title bar"
+format: revealjs
+filters:
+  - callouty-theorem
+
+callouty-theorem:
+  def:
+    callout:
+      type: note
+  exm:
+    callout:
+      type: note
+  dat:
+    title-from-caption: true
+    callout:
+      type: note
+      appearance: default
+
+crossref:
+  custom:
+    - kind: float
+      key: dat
+      reference-prefix: Dataset
+      caption-prefix: Dataset
+---
+
+Used by `check-revealjs.js`, after `quarto render tests/revealjs-title.qmd`: no titled div may repeat its title bar in its body.
+
+## A definition
+
+::: {#def-thing}
+
+#### Thing
+
+A **thing** is an object.
+
+:::
+
+## A body that opens with a comment
+
+::: {#exm-thing}
+
+#### A thing
+
+<!-- no-figure: test case -->
+
+The number 1 is a thing.
+
+:::
+
+## A float titled by its caption
+
+::: {#dat-sample}
+A sample of ten rows, with the columns `x` and `y`.
+
+A sample dataset
+:::
