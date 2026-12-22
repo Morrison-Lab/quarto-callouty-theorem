@@ -4,6 +4,7 @@
 // - A title that cites an element nested in its own body ("Proof (see @lem-inner)") keeps
 //   that citation as a link and gets no "§" anchor, since the target is not the element itself.
 // - `color` on a callout type colors its left border and tints its title bar.
+// - A colored type Quarto does not know has an icon in its color and a fold arrow.
 // - No callout has a bar titled only "Note" or "Tip": the body prints its own heading.
 const { chromium } = require('playwright');
 const assert = require('assert');
@@ -31,6 +32,13 @@ const { pathToFileURL } = require('url');
   }));
   assert.strictEqual(exr.border, 'rgb(255, 165, 0)', 'color sets the left border: ' + exr.border);
   assert.strictEqual(exr.header, 'rgba(255, 165, 0, 0.13)', 'color tints the title bar: ' + exr.header);
+  // Quarto draws the icon and the fold arrow of its own types only.
+  const glyphs = await page.$eval('div.callout-exr', (el) => ({
+    icon: getComputedStyle(el.querySelector('.callout-icon'), '::before').backgroundImage,
+    arrow: getComputedStyle(el.querySelector('.callout-toggle'), '::before').maskImage,
+  }));
+  assert(glyphs.icon.includes('fill=\\"%23ffa500\\"') || glyphs.icon.includes('fill="%23ffa500"'), 'the icon takes the color: ' + glyphs.icon);
+  assert(glyphs.arrow.startsWith('url('), 'a foldable callout shows its arrow: ' + glyphs.arrow);
   // A color with no type keeps the "note" default, so its rule still matches.
   const cnj = await page.$eval('#cnj-colored', (el) => {
     const box = el.closest('div.callout') || el.querySelector('div.callout');

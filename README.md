@@ -87,6 +87,8 @@ A `color` under a type's `callout:` colors that callout type in HTML and RevealJ
 Give it as a six-digit hex color; anything else stops the render with an error naming the type.
 Quote the value, as below.
 Unquoted, YAML reads `#1B5E20` as a comment, so the key arrives empty and no error is raised.
+Since 1.9.3, a colored type that Quarto does not know, such as `def`, also gets an icon in its color and the arrow that shows its title bar folds.
+Quarto draws both for its own five types only.
 Color is set for a type, not for one div: a `color` attribute on a div is not read.
 
 ```yaml
