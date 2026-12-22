@@ -112,6 +112,41 @@ local function hex_to_rgb(color)
   return string.format('%d, %d, %d', tonumber(r, 16), tonumber(g, 16), tonumber(b, 16))
 end
 
+-- Quarto draws the icon and the fold arrow of its own five callout types only.
+local BUILTIN_TYPES = { note = true, tip = true, warning = true, caution = true, important = true }
+
+-- From Bootstrap Icons (MIT): chevron-down, and the outline of
+-- exclamation-triangle without its "!", as coatless-quarto/custom-callout drew it.
+local CHEVRON_PATH = 'M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6'
+  .. 'a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'
+local TRIANGLE_PATH = 'M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057'
+  .. 'l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146'
+  .. 'a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073'
+  .. 'a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233'
+  .. 'c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z'
+
+local function svg_url(path, fill)
+  return string.format(
+    "url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\""
+      .. " fill=\"%s\" viewBox=\"0 0 16 16\"><path fill-rule=\"evenodd\" d=\"%s\"/></svg>')",
+    (fill:gsub('#', '%%23')), path)
+end
+
+-- The icon, in the type's color, and the fold arrow of a type Quarto does not
+-- know. The arrow is a mask over the text color, so it shows in light and dark
+-- themes alike.
+local function glyph_css(ctype, color)
+  local chevron = svg_url(CHEVRON_PATH, 'black')
+  return string.format(
+    'div.callout-%s.callout .callout-icon::before { background-image: %s; }\n',
+    ctype, svg_url(TRIANGLE_PATH, color))
+    .. string.format(
+      'div.callout-%s.callout > .callout-header .callout-toggle::before'
+        .. ' { background-image: none; background-color: currentColor;'
+        .. ' -webkit-mask: %s center / contain no-repeat; mask: %s center / contain no-repeat; }\n',
+      ctype, chevron, chevron)
+end
+
 -- A `color` under a type's `callout:` colors that callout type: its left border,
 -- and a tint of it behind the title bar. It is taken out of the callout table,
 -- since quarto.Callout has no such field. HTML and RevealJS only.
@@ -146,6 +181,7 @@ local function take_callout_colors(cfg)
           .. 'div.callout-%s.callout-style-default > .callout-header'
           .. ' { background-color: rgba(%s, 0.13); }\n',
           ctype, color, ctype, rgb))
+        if not BUILTIN_TYPES[ctype] then table.insert(css, glyph_css(ctype, color)) end
         -- RevealJS puts the title in a .callout-title, and its own rules
         -- (.reveal div.callout.callout-<type> ...) are more specific than the
         -- two above, so slides get rules of their own. The doubled .callout
@@ -167,7 +203,7 @@ local function read_meta(meta)
   callouty_meta = stringify_meta(meta['callouty-theorem'])
   quarto.doc.add_html_dependency({
     name = 'callouty-theorem',
-    version = '1.9.2',
+    version = '1.9.3',
     stylesheets = {'callouty-theorem.css'},
     scripts = {'callouty-theorem.js'}
   })
