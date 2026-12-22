@@ -70,12 +70,13 @@ const { pathToFileURL } = require('url');
     assert(hit[0].first.startsWith(start), 'opens with a blank line instead of "' + start + '": "' + hit[0].first + '"');
   }
   // `title-from-caption`: the float's label and caption are the title, and its own caption is hidden.
-  const dat = rows.filter((r) => /Dataset[\s ]\d: A sample dataset/.test(r.text));
+  // The page script puts a "§" link between the label and the colon.
+  const dat = rows.filter((r) => /Dataset[\s ]\d§: A sample dataset/.test(r.text));
   assert.strictEqual(dat.length, 1, 'the dataset title bar needs its label and caption');
   const hidden = await page.$eval('#dat-sample figcaption', (el) => getComputedStyle(el).display);
   assert.strictEqual(hidden, 'none', 'the float repeats its caption below the title bar');
   // A heading that opens the float is its caption, and does not stay in the body.
-  const headed = rows.filter((r) => /Dataset[\s ]\d: A headed dataset/.test(r.text));
+  const headed = rows.filter((r) => /Dataset[\s ]\d§: A headed dataset/.test(r.text));
   assert.strictEqual(headed.length, 1, 'the heading is the float title');
   const stray = await page.$$eval('#dat-headed h1, #dat-headed h2, #dat-headed h3', (els) => els.length);
   assert.strictEqual(stray, 0, 'the heading is repeated in the float body');
