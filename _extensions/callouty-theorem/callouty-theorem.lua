@@ -115,8 +115,8 @@ end
 -- Quarto draws the icon and the fold arrow of its own five callout types only.
 local BUILTIN_TYPES = { note = true, tip = true, warning = true, caution = true, important = true }
 
--- Bootstrap Icons' chevron-down and exclamation-triangle (MIT), the shapes
--- Quarto uses for its own callouts.
+-- From Bootstrap Icons (MIT): chevron-down, and the outline of
+-- exclamation-triangle without its "!", as coatless-quarto/custom-callout drew it.
 local CHEVRON_PATH = 'M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6'
   .. 'a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'
 local TRIANGLE_PATH = 'M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057'
