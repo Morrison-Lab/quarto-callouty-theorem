@@ -89,6 +89,7 @@ Quote the value, as below.
 Unquoted, YAML reads `#1B5E20` as a comment, so the key arrives empty and no error is raised.
 Since 1.9.3, a colored type that Quarto does not know, such as `def`, also gets an icon in its color, and an arrow on its title bar to fold it.
 Quarto draws both for its own five types only.
+Since 1.9.4, a color on one of those five types also colors its border on slides made with Quarto 1.6.
 Color is set for a type, not for one div: a `color` attribute on a div is not read.
 
 ```yaml

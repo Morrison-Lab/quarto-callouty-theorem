@@ -1,4 +1,4 @@
----- some internal ultilities of Quarto's Lua filter
+---- some internal utilities of Quarto's Lua filter
 ---- can't be directly called, thus copied here
 
 -- copied from quarto-cli/src/resources/filters/common/refs.lua
@@ -186,8 +186,9 @@ local function take_callout_colors(cfg)
         -- (.reveal div.callout.callout-<type> ...) are more specific than the
         -- two above, so slides get rules of their own. The doubled .callout
         -- outranks Quarto's selectors wherever the stylesheets fall in <head>.
+        -- Quarto 1.6 marks its own types' slide border !important, so ours is too.
         table.insert(css, string.format(
-          '.reveal div.callout.callout.callout-%s { border-left-color: %s; }\n'
+          '.reveal div.callout.callout.callout-%s { border-left-color: %s !important; }\n'
           .. '.reveal div.callout.callout.callout-%s.callout-style-default > .callout-body > .callout-title'
           .. ' { background-color: rgba(%s, 0.13); }\n',
           ctype, color, ctype, rgb))
@@ -198,12 +199,22 @@ local function take_callout_colors(cfg)
   return table.concat(css)
 end
 
+-- The version in _extension.yml, so that a release changes it in one place.
+local function extension_version()
+  local path = quarto.utils.resolve_path('_extension.yml')
+  local file = assert(io.open(path, 'r'))
+  local text = file:read('a')
+  file:close()
+  local version = ('\n' .. text):match('\nversion:%s*["\']?([%d%.]+)')
+  return assert(version, 'callouty-theorem: no version in ' .. path)
+end
+
 -- reads the metadata
 local function read_meta(meta)
   callouty_meta = stringify_meta(meta['callouty-theorem'])
   quarto.doc.add_html_dependency({
     name = 'callouty-theorem',
-    version = '1.9.3',
+    version = extension_version(),
     stylesheets = {'callouty-theorem.css'},
     scripts = {'callouty-theorem.js'}
   })

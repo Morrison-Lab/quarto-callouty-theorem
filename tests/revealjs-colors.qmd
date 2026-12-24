@@ -1,0 +1,57 @@
+---
+title: "RevealJS callout colors"
+format: revealjs
+filters:
+  - callouty-theorem
+
+callouty-theorem:
+  exr: # a colored type that Quarto does not know
+    callout:
+      type: exr
+      color: "#FFA500"
+  def: # a color on one of Quarto's own types
+    callout:
+      type: tip
+      color: "#1B5E20"
+  exm: # no color: keeps Quarto's own
+    callout:
+      type: note
+---
+
+Used by `check-revealjs-colors.js`, after `quarto render tests/revealjs-colors.qmd`: each colored callout keeps its own color, and so does a callout of another type nested in it.
+
+## A plain type
+
+::: {#exm-plain}
+
+#### Plain
+
+The number 1 is odd.
+
+:::
+
+## A colored type with two types nested in it
+
+::: {#exr-outer}
+
+#### Outer
+
+Show that the sum of two even numbers is even.
+
+::: {#def-nested}
+
+#### Nested, with its own color
+
+An even number is a multiple of 2.
+
+:::
+
+::: {#exm-nested}
+
+#### Nested, with no color
+
+The number 4 is even.
+
+:::
+
+:::
