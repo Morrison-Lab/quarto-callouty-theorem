@@ -186,8 +186,9 @@ local function take_callout_colors(cfg)
         -- (.reveal div.callout.callout-<type> ...) are more specific than the
         -- two above, so slides get rules of their own. The doubled .callout
         -- outranks Quarto's selectors wherever the stylesheets fall in <head>.
+        -- Quarto 1.6 marks its own types' slide border !important, so ours is too.
         table.insert(css, string.format(
-          '.reveal div.callout.callout.callout-%s { border-left-color: %s; }\n'
+          '.reveal div.callout.callout.callout-%s { border-left-color: %s !important; }\n'
           .. '.reveal div.callout.callout.callout-%s.callout-style-default > .callout-body > .callout-title'
           .. ' { background-color: rgba(%s, 0.13); }\n',
           ctype, color, ctype, rgb))
