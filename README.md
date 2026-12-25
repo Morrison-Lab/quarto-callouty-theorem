@@ -136,6 +136,7 @@ A link written by hand, such as `[function](functions.qmd#def-function)`, or by 
 Set `xref-previews: true` in a page's or project's metadata, and every link in the page body whose fragment names a numbered element (`#def-`, `#thm-`, `#sec-` and the other built-in kinds) gets that class in the browser, so Quarto's own hover code previews it.
 Quarto keeps the text of such a link on one line, so since 1.9.5 the script lets the links it marks wrap;
 without that, a link on a long phrase runs past the edge of a phone screen.
+Since 1.9.6 such a link in a table breaks only between words, where Quarto would also split a word in a narrow column.
 That code fetches the target page, shows the element, and closes the preview on Escape or when focus leaves it.
 The extension also typesets the math in a preview fetched from another page, which Quarto leaves as TeX.
 On a page with no math of its own, it loads MathJax on first need, without that page's macros.
