@@ -52,6 +52,10 @@
     body.querySelectorAll("a[href*='#']").forEach(function (link) {
       if (!link.classList.contains("quarto-xref") && previewable(link, config)) {
         link.classList.add("quarto-xref");
+        // Quarto's stylesheet sets `white-space: nowrap` on the class, for short
+        // references such as "Definition 1". A hand-written link can be a long
+        // phrase, which would then run past the edge of a phone screen.
+        link.style.whiteSpace = "normal";
       }
     });
   }

@@ -134,6 +134,8 @@ The filter is off by default.
 Quarto shows a pop-up preview when a reader hovers over, or tabs to, a cross-reference that its own crossref stage wrote (`@def-function`), even one to another page of the website.
 A link written by hand, such as `[function](functions.qmd#def-function)`, or by another filter, has no such preview, because Quarto previews only links with the class `quarto-xref`.
 Set `xref-previews: true` in a page's or project's metadata, and every link in the page body whose fragment names a numbered element (`#def-`, `#thm-`, `#sec-` and the other built-in kinds) gets that class in the browser, so Quarto's own hover code previews it.
+Quarto keeps the text of such a link on one line, so since 1.9.5 the script lets the links it marks wrap;
+without that, a link on a long phrase runs past the edge of a phone screen.
 That code fetches the target page, shows the element, and closes the preview on Escape or when focus leaves it.
 The extension also typesets the math in a preview fetched from another page, which Quarto leaves as TeX.
 On a page with no math of its own, it loads MathJax on first need, without that page's macros.

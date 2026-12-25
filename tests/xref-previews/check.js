@@ -19,6 +19,13 @@ const assert = require('assert');
   await page.goto(url);
   await page.waitForTimeout(1500);
 
+  // A marked link wraps, though Quarto's stylesheet sets nowrap on its class.
+  const wrap = await page.$eval('a[href$="#def-function"]', (a) => ({
+    marked: a.classList.contains('quarto-xref'), space: getComputedStyle(a).whiteSpace,
+  }));
+  console.log('wrap:', JSON.stringify(wrap));
+  assert(wrap.marked && wrap.space === 'normal', 'a marked link cannot wrap');
+
   // Mouse hover on a cross-page definition link.
   await page.hover('a[href$="#def-function"]');
   await page.waitForSelector('.tippy-box', { state: 'visible', timeout: 5000 });
