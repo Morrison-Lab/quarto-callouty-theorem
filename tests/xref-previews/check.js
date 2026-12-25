@@ -26,6 +26,13 @@ const assert = require('assert');
   console.log('wrap:', JSON.stringify(wrap));
   assert(wrap.marked && wrap.space === 'normal', 'a marked link cannot wrap');
 
+  // In a table on a phone, a marked link breaks between words, not inside one.
+  await page.setViewportSize({ width: 390, height: 700 });
+  const lines = await page.$$eval('table a.quarto-xref', (links) => links.map((a) => ({ text: a.textContent, lines: a.getClientRects().length })));
+  console.log('table links:', JSON.stringify(lines));
+  assert(lines.length > 0 && lines.every((l) => l.lines <= l.text.split(' ').length), 'a word in a table link was split');
+  await page.setViewportSize({ width: 1000, height: 700 });
+
   // Mouse hover on a cross-page definition link.
   await page.hover('a[href$="#def-function"]');
   await page.waitForSelector('.tippy-box', { state: 'visible', timeout: 5000 });
