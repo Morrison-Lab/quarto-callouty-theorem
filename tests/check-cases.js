@@ -69,6 +69,19 @@ const { pathToFileURL } = require('url');
     assert.strictEqual(hit.length, 1, 'case not found: ' + start);
     assert(hit[0].first.startsWith(start), 'opens with a blank line instead of "' + start + '": "' + hit[0].first + '"');
   }
+  // `collapse` on one div beats its type's setting, both ways: definitions here
+  // start open and proofs start folded.
+  const open = await page.$$eval('div.callout .callout-collapse', (els) => els.map((el) => ({
+    text: el.textContent, open: el.classList.contains('show'),
+  })));
+  for (const [start, want] of [
+    ['A prime is a number', true], ['The number 28 is perfect', false],
+    ['Six has the divisors', false], ['Twenty-eight is the sum', true],
+  ]) {
+    const hit = open.filter((o) => o.text.includes(start));
+    assert.strictEqual(hit.length, 1, 'foldable case not found: ' + start);
+    assert.strictEqual(hit[0].open, want, '"' + start + '" must start ' + (want ? 'open' : 'folded'));
+  }
   // `title-from-caption`: the float's label and caption are the title, and its own caption is hidden.
   // The page script puts a "§" link between the label and the colon.
   const dat = rows.filter((r) => /Dataset[\s ]\d§: A sample dataset/.test(r.text));
