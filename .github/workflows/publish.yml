@@ -1,36 +1,23 @@
+# Renders the site and publishes it to the gh-pages branch.
+# Do NOT name a `concurrency:` group `gh-pages` or `gh-pages-main` here: the
+# reusable workflow holds that group itself, and a caller that names it too
+# deadlocks (https://github.com/Morrison-Lab/gha/issues/809).
+name: Quarto Publish
+
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
-name: Render and Publish to Github Pages
-
-# you need these permissions to publish to GitHub pages
-permissions: 
-  contents: write
-  pages: write
+concurrency:
+  group: quarto-publish-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build-deploy:
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        
-      - name: Set up Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # - name: Render Quarto Project
-      #   uses: quarto-dev/quarto-actions/render@v2
-      
-      # NOTE: If Publishing to GitHub Pages, set the permissions correctly (see top of this yaml)
-      - name: Publish to GitHub Pages (and render)
-        uses: quarto-dev/quarto-actions/publish@v2
-        with:
-          target: gh-pages
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # this secret is always available for github actions
-          QUARTO_PROFILE: website
+  publish:
+    permissions:
+      contents: write  # push the rendered site to gh-pages
+    uses: Morrison-Lab/gha/.github/workflows/quarto-publish.yml@v3
+    with:
+      render-profile: website  # _quarto-website.yml lists the site's pages
+      output-dir: _output

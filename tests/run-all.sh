@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Renders the test pages and runs every check in tests/.
 # usage: bash tests/run-all.sh
-# needs: Quarto, a TeX installation for the PDF, pdftotext, python3,
+# needs: Quarto, a TeX installation for the PDF, pdftotext, python3, curl,
 #        and node with the `playwright` package and its Chromium
 #        (NODE_PATH must hold the package: NODE_PATH=$(npm root -g))
 # CHROMIUM_PATH names a browser; without it Playwright's own browser is used.
 # Every page is tested, even after one fails, and the script then exits 1.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 port=${PORT:-8765}
 failed=()
@@ -57,7 +57,11 @@ if run "render xref-previews" render tests/xref-previews; then
   python3 -m http.server "$port" --bind 127.0.0.1 --directory tests/xref-previews/_site > /dev/null 2>&1 &
   server=$!
   trap 'kill "$server"' EXIT
-  sleep 2
+  # Wait up to 10 seconds for the server to answer.
+  for _ in $(seq 50); do
+    curl --silent --fail --output /dev/null "http://127.0.0.1:$port/index.html" && break
+    sleep 0.2
+  done
   for page in index b; do
     run "xref-previews/check.js ($page.html)" node tests/xref-previews/check.js "http://127.0.0.1:$port/$page.html"
   done
