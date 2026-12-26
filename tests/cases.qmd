@@ -116,6 +116,18 @@ Six has the divisors 1, 2, 3 and 6.
 A per-div `appearance="default"` must not bring the bar back outside HTML.
 :::
 
+:::{#def-div-folded collapse="true"}
+## Per-div fold
+
+The number 28 is perfect.
+:::
+
+:::{.proof collapse="false"}
+## Per-div open
+
+Twenty-eight is the sum of its divisors below it.
+:::
+
 :::{.remark}
 ## Remark with override off
 
