@@ -1,71 +1,50 @@
+# Build half of the PR-preview family: renders the site in the (possibly fork)
+# PR context and uploads it + PR metadata as an artifact. The deploy half
+# (preview-deploy.yml) publishes it to gh-pages. This job is read-only
+# (contents: read) -- it must never write to the base repo.
+#
+# IMPORTANT: keep this workflow's `name:` in sync with the `workflows:` list in
+# preview-deploy.yml -- that's how the deploy half finds this run.
+#
+# Do NOT name a `concurrency:` group `gh-pages` in this caller (deadlock,
+# https://github.com/Morrison-Lab/gha/issues/809). The reusable workflow
+# already cancels a superseded preview build for the same ref.
+name: Quarto Preview Build
+
 on:
   pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - closed
-
-name: PR Preview
-
-# Permissions needed to push the preview to gh-pages and comment on the PR
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency: preview-${{ github.ref }}
+    types: [opened, reopened, synchronize, labeled, unlabeled, closed]
+    # Skip the render on a PR that changes nothing the site is built from.
+    # A change to this workflow itself still renders, to test it.
+    # preview-deploy.yml starts from this workflow's runs, so it skips too.
+    paths:
+      - '**'
+      - '!.github/**'
+      - '.github/workflows/preview.yml'
+      - '!.claude/**'
+      - '!*.md'
+      - '!.gitignore'
+      - '!.gitattributes'
 
 jobs:
-  deploy-preview:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Quarto
-        if: github.event.action != 'closed'
-        uses: quarto-dev/quarto-actions/setup@v2
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Render Quarto Project
-        if: github.event.action != 'closed'
-        uses: quarto-dev/quarto-actions/render@v2
-        env:
-          QUARTO_PROFILE: website
-
-      - name: Deploy PR preview
-        id: preview-step
-        uses: rossjrw/pr-preview-action@v1
-        with:
-          source-dir: _output
-          action: ${{ github.event.action == 'closed' && 'remove' || 'deploy' }}
-          comment: false
-          wait-for-pages-deployment: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: marocchino/sticky-pull-request-comment@v2
-        if: steps.preview-step.outputs.deployment-action == 'deploy'
-        with:
-          header: pr-preview
-          recreate: true
-          message: |
-            [PR Preview Action](https://github.com/rossjrw/pr-preview-action) ${{ steps.preview-step.outputs.action-version }}
-            :---:
-            :rocket: View preview at ${{ steps.preview-step.outputs.preview-url }}
-
-            Built to branch [`gh-pages`](${{ github.server_url }}/${{ github.repository }}/tree/gh-pages) at ${{ steps.preview-step.outputs.action-start-time }}.
-            If the preview is not immediately available, wait for the [GitHub Pages deployment](${{ github.server_url }}/${{ github.repository }}/deployments) to complete.
-
-      - uses: marocchino/sticky-pull-request-comment@v2
-        if: steps.preview-step.outputs.deployment-action == 'remove'
-        with:
-          header: pr-preview
-          recreate: true
-          message: |
-            [PR Preview Action](https://github.com/rossjrw/pr-preview-action) ${{ steps.preview-step.outputs.action-version }}
-            :---:
-            Preview removed because the pull request was closed.
-            Removed at: ${{ steps.preview-step.outputs.action-start-time }}
+  build:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/preview.yml@v3
+    with:
+      # Non-renv repo: install the packages the pages' chunks load.
+      use-renv: false
+      r-packages: |
+        any::knitr
+        any::rmarkdown
+      install-package: false
+      apt-packages: ''
+      setup-chrome: false
+      tinytex: false
+      render-profile: website  # _quarto-website.yml lists the site's pages
+      output-dir: _output
+      # One bare `quarto render` of every format the project declares, so any
+      # format added later (slide decks included) is built in previews. Never
+      # leave this empty: empty selects a legacy branch that renders html plus
+      # only the formats requested by `preview:*` labels.
+      formats: default
