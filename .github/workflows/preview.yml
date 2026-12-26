@@ -6,7 +6,7 @@ on:
       - synchronize
       - closed
 
-name: PR Preview
+name: Quarto Preview Build
 
 # Permissions needed to push the preview to gh-pages and comment on the PR
 permissions:
