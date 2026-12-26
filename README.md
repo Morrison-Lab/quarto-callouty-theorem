@@ -153,6 +153,7 @@ xref-previews:
 
 HTML only; reveal.js decks, PDF and Word are unchanged.
 `tests/xref-previews/` is a three-page site with a browser check.
+`bash tests/run-all.sh` runs it with the extension's other tests.
 
 See the source code of [example.qmd](example.qmd) for details.
 

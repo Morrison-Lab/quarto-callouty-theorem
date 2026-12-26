@@ -1,0 +1,7 @@
+{
+  "name": "callouty-theorem-tests",
+  "private": true,
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

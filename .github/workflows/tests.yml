@@ -1,0 +1,44 @@
+# Renders the test pages and runs every check in tests/ (see tests/run-all.sh),
+# so a change that breaks a callout fails its pull request.
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Quarto with TinyTeX
+        uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b  # v2.2.0
+        with:
+          tinytex: true
+
+      - name: Install pdftotext
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Install Playwright and its Chromium
+        run: |
+          npm ci --prefix tests --no-audit --no-fund
+          npx --prefix tests playwright install --with-deps chromium
+
+      - name: Render the test pages and run the checks
+        run: bash tests/run-all.sh
