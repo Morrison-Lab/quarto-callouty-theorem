@@ -8,7 +8,7 @@ const path = require('path');
 assert(process.argv[2], 'usage: node tests/check-docx.js <path to cases.docx>');
 const xml = execFileSync('unzip', ['-p', path.resolve(process.argv[2]), 'word/document.xml'], { encoding: 'utf8' });
 const paragraphs = (xml.match(/<w:p[ >].*?<\/w:p>/gs) || [])
-  .map((p) => (p.match(/<w:t[^>]*>[^<]*/g) || []).map((t) => t.replace(/<[^>]*>/, '')).join('').trim())
+  .map((p) => Array.from(p.matchAll(/<w:t(?: [^>]*)?>([^<]*)/g), (run) => run[1]).join('').trim())
   .filter(Boolean);
 assert(paragraphs.some((p) => /^Theorem\s\d/.test(p)), 'theorem headings not found in the Word text');
 paragraphs.forEach((p) => assert(!/^(Note|Tip|Important|Warning|Caution)$/.test(p), 'a bar titled only by its type: "' + p + '"'));
