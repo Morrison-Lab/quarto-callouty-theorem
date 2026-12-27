@@ -1,4 +1,4 @@
-// Checks the PDF of tests/cases.qmd: no bar titled only "Note" or "Tip" no heading printed twice,
+// Checks the PDF of tests/cases.qmd: no bar titled only "Note" or "Tip", no heading printed twice,
 // and a heading that opens a float is the float's caption.
 // usage: node tests/check-pdf.js <path to cases.pdf>   (needs pdftotext)
 const { execFileSync } = require('child_process');
