@@ -1,4 +1,5 @@
-// Checks the PDF of tests/cases.qmd: no bar titled only "Note" or "Tip" and no heading printed twice.
+// Checks the PDF of tests/cases.qmd: no bar titled only "Note" or "Tip", no heading printed twice,
+// and a heading that opens a float is the float's caption.
 // usage: node tests/check-pdf.js <path to cases.pdf>   (needs pdftotext)
 const { execFileSync } = require('child_process');
 const assert = require('assert');
@@ -12,5 +13,9 @@ lines.forEach((l) => assert(!/^(Note|Tip|Important|Warning|Caution)$/.test(l), '
 ['Explicit appearance', 'Override off', 'Per-div appearance', 'Remark with override off'].forEach((name) => {
   const n = lines.filter((l) => l.includes(name)).length;
   assert.strictEqual(n, 1, '"' + name + '" is printed ' + n + ' times');
+});
+// `title-from-caption`: a heading that opens a float is its caption here too.
+['A sample dataset', 'A headed dataset'].forEach((caption) => {
+  assert(lines.some((l) => /^Dataset\s\d: /.test(l) && l.endsWith(caption)), 'not a caption in the PDF: "' + caption + '"');
 });
 console.log('ok', lines.length, 'lines checked');

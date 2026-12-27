@@ -42,7 +42,7 @@
       return false;
     }
     var kind = /^#([a-z]+)-./i.exec(url.hash);
-    if (!kind || config.kinds.indexOf(kind[1]) < 0) return false;
+    if (!kind || config.kinds.indexOf(kind[1].toLowerCase()) < 0) return false;
     if (url.origin === location.origin) return true;
     return Array.isArray(config.sites) && config.sites.some(function (site) { return url.href.indexOf(site) === 0; });
   }

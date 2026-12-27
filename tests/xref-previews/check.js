@@ -26,6 +26,11 @@ const assert = require('assert');
   console.log('wrap:', JSON.stringify(wrap));
   assert(wrap.marked && wrap.space === 'normal', 'a marked link cannot wrap');
 
+  // The kind of an id is matched without regard to case. Only index.html has such a link.
+  const capital = await page.$$eval('a[href$="#Thm-capital"]', (links) => links.map((a) => a.classList.contains('quarto-xref')));
+  console.log('capital letter:', JSON.stringify(capital));
+  assert(capital.every(Boolean), 'a link to an id with a capital letter is not marked');
+
   // In a table on a phone, a marked link breaks between words, not inside one.
   await page.setViewportSize({ width: 390, height: 700 });
   const lines = await page.$$eval('table a.quarto-xref', (links) => links.map((a) => ({ text: a.textContent, lines: a.getClientRects().length })));
