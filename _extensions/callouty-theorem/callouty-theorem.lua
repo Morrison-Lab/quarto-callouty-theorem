@@ -443,18 +443,47 @@ end
 -- Any float type configured under `callouty-theorem:` is wrapped, so a custom type
 -- declared with `crossref: custom:` (`kind: float`) gets a callout like `fig` and `tbl`.
 
+-- A `Blocks` list for a float's caption or content, which Quarto gives as one block
+-- or as a list of them.
+local function as_blocks(value)
+  if value and value.t then
+    return pandoc.Blocks({value})
+  end
+  return value
+end
+
+-- With `title-from-caption: true`, a heading that opens the float is its caption, as a
+-- heading is a theorem's title. Quarto took the div's last paragraph as the caption,
+-- so that paragraph goes back to the end of the body.
+local function heading_to_caption(el)
+  local body = as_blocks(el.content)
+  if not body or #body == 0 or body[1].t ~= "Header" then
+    return
+  end
+  local header = body:remove(1)
+  local caption = as_blocks(el.caption_long)
+  if caption then
+    body:extend(caption)
+  end
+  el.content = body
+  el.caption_long = pandoc.Blocks({pandoc.Plain(header.content)})
+end
+
 local function calloutify_float(el)
+  local typ = refType(el.identifier)
+  local meta_typ = typ and callouty_meta and callouty_meta[typ]
+  if not meta_typ then
+    return el
+  end
+  local title_from_caption = type(meta_typ) == "table"
+    and (meta_typ["title-from-caption"] == true or meta_typ["title-from-caption"] == "true")
+  if title_from_caption then
+    heading_to_caption(el)
+  end
   -- In LaTeX the callout is a tcolorbox, and footnotes inside one (a table of links
   -- with links-as-notes) run the footnote counter past 26 with "Counter too large".
   -- A figure or table already stands out by its caption, so PDF keeps it plain.
   if quarto.doc.is_format("latex") then
-    return el
-  end
-  local typ = refType(el.identifier)
-  if not typ then
-    return el
-  end
-  if not callouty_meta or not callouty_meta[typ] then
     return el
   end
   -- Quarto moves a margin float out of its container, which would leave the
@@ -467,38 +496,16 @@ local function calloutify_float(el)
     return el
   end
   local callout_tbl = {type = "note"}
-  if type(callouty_meta[typ]) == "table" and type(callouty_meta[typ]["callout"]) == "table" then
-    callout_tbl = shallow_copy(callouty_meta[typ]["callout"])
+  if type(meta_typ) == "table" and type(meta_typ["callout"]) == "table" then
+    callout_tbl = shallow_copy(meta_typ["callout"])
   end
   apply_div_callout_overrides(callout_tbl, {attributes = el.attributes})
 
   -- `title-from-caption: true` puts the float's numbered label and caption on a title
   -- bar ("Dataset 1: The WCGS data"), which folds like a theorem's, and the stylesheet
-  -- drops the float's own copy of the caption. HTML only: the PDF keeps the plain float.
-  local meta_typ = type(callouty_meta[typ]) == "table" and callouty_meta[typ] or {}
-  -- The caption is one Plain block, or a list of blocks.
-  local caption = el.caption_long
-  if caption and caption.t then
-    caption = pandoc.Blocks({caption})
-  end
-  local title_from_caption = meta_typ["title-from-caption"] == true
-    or meta_typ["title-from-caption"] == "true"
-  -- A heading that opens the float is its caption, as a heading is a theorem's title.
-  -- Quarto took the div's last paragraph as the caption, so that paragraph goes back to
-  -- the end of the body.
-  local body = el.content
-  if title_from_caption and body and body.t then
-    body = pandoc.Blocks({body})
-  end
-  if title_from_caption and body and #body > 0 and body[1].t == "Header" then
-    local header = body:remove(1)
-    if caption and #caption > 0 then
-      body:extend(caption)
-    end
-    caption = pandoc.Blocks({pandoc.Plain(header.content)})
-    el.content = body
-    el.caption_long = caption
-  end
+  -- drops the float's own copy of the caption. HTML only: the PDF keeps the plain float,
+  -- and Word shows the caption below the body.
+  local caption = as_blocks(el.caption_long)
   if quarto.doc.is_format("html") and title_from_caption and caption and #caption > 0 then
     local title = pandoc.List({label_cite(el.identifier), pandoc.Str(":"), pandoc.Space()})
     title:extend(pandoc.utils.blocks_to_inlines(caption))
@@ -506,6 +513,10 @@ local function calloutify_float(el)
     local attr = callout_tbl.attr or pandoc.Attr()
     attr.classes:insert("callouty-float-titled")
     callout_tbl.attr = attr
+  end
+  -- Without a title, the bar would say only "Note", as for a theorem above.
+  if not callout_tbl.title and callout_tbl.appearance ~= "simple" then
+    callout_tbl.appearance = "minimal"
   end
 
   -- The filter receives the node's data table; the node itself, which carries every

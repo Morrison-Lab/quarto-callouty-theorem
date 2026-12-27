@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Renders the test pages and runs every check in tests/.
 # usage: bash tests/run-all.sh
-# needs: Quarto, a TeX installation for the PDF, pdftotext, python3, curl,
+# needs: Quarto, a TeX installation for the PDF, pdftotext, unzip, python3, curl,
 #        and node with the `playwright` package and its Chromium
 #        (NODE_PATH must hold the package: NODE_PATH=$(npm root -g))
 # CHROMIUM_PATH names a browser; without it Playwright's own browser is used.
@@ -42,6 +42,9 @@ run "render example.qmd" render example.qmd --to html &&
 
 run "render cases.qmd (HTML)" render tests/cases.qmd --to html &&
   run "check-cases.js" node tests/check-cases.js _output/tests/cases.html
+
+run "render cases.qmd (Word)" render tests/cases.qmd --to docx &&
+  run "check-docx.js" node tests/check-docx.js _output/tests/cases.docx
 
 run "render cases.qmd (PDF)" render tests/cases.qmd --to pdf &&
   run "check-pdf.js" node tests/check-pdf.js _output/tests/cases.pdf

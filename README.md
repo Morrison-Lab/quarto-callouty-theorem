@@ -79,6 +79,7 @@ Only the label gets the link; a cross-reference inside the name, as in "Solution
   Since 1.8.0, a heading at the top of such a float's div is its caption, as a heading is a theorem's title, so `::: {#dat-wcgs}` followed by `## The WCGS data` gives "Dataset 1: The WCGS data".
   Quarto itself takes a float's caption from the div's last paragraph, so the extension moves that paragraph back to the end of the body.
   A div with no heading keeps the last-paragraph caption.
+  Since 1.9.7, the heading is the caption in PDF too, and a float callout with no title is a minimal box, not a bar titled "Note".
 - You can override callout settings for individual theorem/proof divs by adding attributes directly on the div. Per-div attributes take precedence over the global `callouty-theorem` metadata config.
 
 ### Callout colors (since 1.9.0)
