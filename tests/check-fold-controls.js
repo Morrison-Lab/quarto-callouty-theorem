@@ -29,6 +29,17 @@ const shown = (page, ids) => page.evaluate(
 
   // Ticking and clearing a box opens and folds its kind only.
   await page.click('.callouty-folds > summary');
+
+  // A box keeps its distance from its label under the checkbox rule of Quarto's
+  // quarto-ojs.css, which a page with an Observable cell loads last.
+  const ojs = await page.addStyleTag({ content: 'input[type="checkbox"] { margin: 0 0 3px; }' });
+  const gap = await page.$eval('.callouty-folds label', (label) => {
+    const text = document.createRange();
+    text.selectNodeContents(label.lastChild);
+    return text.getBoundingClientRect().left - label.querySelector('input').getBoundingClientRect().right;
+  });
+  assert(gap >= 3, `the box is ${gap}px from its label`);
+  await ojs.evaluate((el) => el.remove());
   await page.getByLabel('Solutions').check();
   assert.deepStrictEqual(await shown(page, ['sol-one', 'sol-two', 'exr-one']), [true, true, true]);
   await page.getByLabel('Solutions').uncheck();
