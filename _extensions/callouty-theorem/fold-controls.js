@@ -40,12 +40,14 @@
   }
 
   // The classes and the attribute that Bootstrap's own fold sets, without its
-  // animation, which would run on dozens of callouts at once.
+  // animation, which would run on dozens of callouts at once. They go on the element
+  // that toggles the fold: the title bar, or the chevron in it once a script such as
+  // qwx's a11y.js has made that the button.
   function setOpen(callout, open) {
     callout.querySelector(COLLAPSE).classList.toggle("show", open);
-    var header = callout.querySelector(":scope > .callout-header");
-    header.classList.toggle("collapsed", !open);
-    header.setAttribute("aria-expanded", String(open));
+    var toggle = callout.querySelector(":scope > .callout-header[data-bs-toggle], :scope > .callout-header [data-bs-toggle]");
+    toggle.classList.toggle("collapsed", !open);
+    toggle.setAttribute("aria-expanded", String(open));
   }
 
   // The page's foldable callouts, by kind, in the order of KINDS.

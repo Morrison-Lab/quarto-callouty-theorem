@@ -43,6 +43,26 @@ const shown = (page, ids) => page.evaluate(
   await page.waitForFunction(() => document.getElementById('exr-one').checkVisibility());
   assert.strictEqual(await header.getAttribute('aria-expanded'), 'true');
 
+  // A script may make the chevron the button instead of the whole title bar, as
+  // qwx's a11y.js does. The panel then reports the fold on the chevron.
+  const state = await page.evaluate(() => {
+    const bar = document.querySelector('.callout-header:has(a[href="#exr-two"])');
+    const chevron = bar.querySelector('.callout-btn-toggle');
+    for (const name of ['data-bs-toggle', 'data-bs-target', 'aria-expanded']) {
+      chevron.setAttribute(name, bar.getAttribute(name));
+      bar.removeAttribute(name);
+    }
+    const box = [...document.querySelectorAll('.callouty-folds label')]
+      .find((el) => el.textContent.startsWith('Exercises')).querySelector('input');
+    const seen = [];
+    for (let i = 0; i < 2; i += 1) {
+      box.click();
+      seen.push(box.checked, chevron.getAttribute('aria-expanded'), bar.hasAttribute('aria-expanded'));
+    }
+    return seen;
+  });
+  assert.deepStrictEqual(state, [true, 'true', false, false, 'false', false]);
+
   // The choice holds on the next page load.
   await page.reload();
   assert.deepStrictEqual(await shown(page, ['exr-one', 'sol-one', 'thm-even']), [false, false, true]);
