@@ -55,6 +55,9 @@ run "render revealjs-title.qmd" render tests/revealjs-title.qmd &&
 run "render revealjs-colors.qmd" render tests/revealjs-colors.qmd &&
   run "check-revealjs-colors.js" node tests/check-revealjs-colors.js _output/tests/revealjs-colors.html
 
+run "render fold-controls.qmd" render tests/fold-controls.qmd &&
+  run "check-fold-controls.js" node tests/check-fold-controls.js _output/tests/fold-controls.html
+
 if run "render xref-previews" render tests/xref-previews; then
   # A browser does not fetch file:// pages, so the previews need a server.
   python3 -m http.server "$port" --bind 127.0.0.1 --directory tests/xref-previews/_site > /dev/null 2>&1 &

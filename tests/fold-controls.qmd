@@ -1,0 +1,46 @@
+---
+title: "Fold controls"
+format:
+  html:
+    filters:
+      - callouty-theorem
+fold-controls: true
+callouty-theorem:
+  thm: {callout: {type: note}}
+  lem: {override-title: false, callout: {type: note}}
+  exr: {callout: {type: note}}
+  proof: {callout: {type: note}}
+  solution: {callout: {type: tip, collapse: true}}
+---
+
+[The first solution](#sol-one) comes later on the page.
+
+::: {#thm-even}
+## Sum of two even numbers
+
+The sum of two even numbers is even.
+:::
+
+::: {.proof}
+Factor out 2.
+:::
+
+::: {#lem-bare}
+Zero is even.
+:::
+
+::: {#exr-one}
+Is 6 even?
+:::
+
+::: {#sol-one}
+Yes: 6 is twice 3.
+:::
+
+::::: {#exr-two}
+Is 7 even?
+
+::: {#sol-two}
+No: half of 7 is not whole.
+:::
+:::::

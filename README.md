@@ -130,6 +130,16 @@ Included subfiles count, because the filter reads the rendered document.
 `def-list-title` changes the heading.
 The filter is off by default.
 
+### Open or fold every block of one kind (since 1.10.0)
+
+Set `fold-controls: true` in a page's or project's metadata, and a panel under the page title lists the kinds of theorem-type and proof-type callout on the page, each with a checkbox and a count.
+Clearing "Solutions" folds every solution, and ticking it opens them all.
+The reader's browser remembers each choice for the site's other pages.
+A link to a block in a folded callout opens that callout and scrolls to the block.
+Only callouts with a title bar can fold, so a `minimal` or `simple` one is not listed.
+HTML only: reveal.js decks, PDF and Word are unchanged.
+The filter is off by default.
+
 ### Hover previews of links to other pages (since 1.9.0)
 
 Quarto shows a pop-up preview when a reader hovers over, or tabs to, a cross-reference that its own crossref stage wrote (`@def-function`), even one to another page of the website.
