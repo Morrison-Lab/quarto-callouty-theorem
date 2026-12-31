@@ -199,22 +199,12 @@ local function take_callout_colors(cfg)
   return table.concat(css)
 end
 
--- The version in _extension.yml, so that a release changes it in one place.
-local function extension_version()
-  local path = quarto.utils.resolve_path('_extension.yml')
-  local file = assert(io.open(path, 'r'))
-  local text = file:read('a')
-  file:close()
-  local version = ('\n' .. text):match('\nversion:%s*["\']?([%d%.]+)')
-  return assert(version, 'callouty-theorem: no version in ' .. path)
-end
-
 -- reads the metadata
 local function read_meta(meta)
   callouty_meta = stringify_meta(meta['callouty-theorem'])
   quarto.doc.add_html_dependency({
     name = 'callouty-theorem',
-    version = extension_version(),
+    version = dofile(quarto.utils.resolve_path('extension-version.lua')),
     stylesheets = {'callouty-theorem.css'},
     scripts = {'callouty-theorem.js'}
   })
