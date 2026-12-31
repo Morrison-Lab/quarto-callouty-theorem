@@ -4,6 +4,7 @@ format:
   html:
     filters:
       - callouty-theorem
+    xref-previews: true
   docx:
     filters:
       - callouty-theorem

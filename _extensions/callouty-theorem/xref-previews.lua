@@ -62,7 +62,7 @@ function Meta(meta)
     '<script type="application/json" id="xref-previews-config">' .. config .. "</script>")
   quarto.doc.add_html_dependency({
     name = "xref-previews",
-    version = "1.0.0",
+    version = dofile(quarto.utils.resolve_path("extension-version.lua")),
     scripts = { "xref-previews.js" },
   })
   return nil

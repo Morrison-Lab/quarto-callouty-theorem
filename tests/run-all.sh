@@ -40,8 +40,10 @@ render() {
 run "render example.qmd" render example.qmd --to html &&
   run "check-labels.js" node tests/check-labels.js _output/example.html
 
-run "render cases.qmd (HTML)" render tests/cases.qmd --to html &&
+if run "render cases.qmd (HTML)" render tests/cases.qmd --to html; then
   run "check-cases.js" node tests/check-cases.js _output/tests/cases.html
+  run "check-xref-version.js" node tests/check-xref-version.js _output/tests/cases.html
+fi
 
 run "render cases.qmd (Word)" render tests/cases.qmd --to docx &&
   run "check-docx.js" node tests/check-docx.js _output/tests/cases.docx
